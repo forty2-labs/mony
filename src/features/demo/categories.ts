@@ -2,8 +2,21 @@ import type { CategoryInput } from '@/features/categories/api';
 import type { CategoryRow } from '@/shared/types/database';
 
 import { DEMO_USER_ID } from './demoMode';
+import { applyPatch } from './patch';
 import { clone, getStore, newId, nowIso } from './store';
 import type { DemoApi } from './types';
+
+/** Mirrors `unique (user_id, name, kind)`: Postgres 23505, exact (case-sensitive) comparison. */
+function assertUnique(name: string, kind: string, exceptId?: string): void {
+  if (getStore().categories.some((c) => c.id !== exceptId && c.name === name && c.kind === kind)) {
+    throw Object.assign(
+      new Error(
+        'duplicate key value violates unique constraint "categories_user_id_name_kind_key"',
+      ),
+      { code: '23505' },
+    );
+  }
+}
 
 export const categories: DemoApi['categories'] = {
   async listCategories(includeArchived = false) {
@@ -12,6 +25,7 @@ export const categories: DemoApi['categories'] = {
   },
 
   async createCategory(input: CategoryInput): Promise<CategoryRow> {
+    assertUnique(input.name, input.kind);
     const now = nowIso();
     const row: CategoryRow = {
       id: newId(),
@@ -31,7 +45,9 @@ export const categories: DemoApi['categories'] = {
   async updateCategory(id, patch) {
     const row = getStore().categories.find((c) => c.id === id);
     if (!row) throw new Error('Category not found');
-    Object.assign(row, patch, { updated_at: nowIso() });
+    assertUnique(patch.name ?? row.name, patch.kind ?? row.kind, id);
+    applyPatch(row, patch);
+    row.updated_at = nowIso();
     return clone(row);
   },
 

@@ -64,4 +64,32 @@ describe('demo categories', () => {
     expect(s.expenses.find((x) => x.id === e.id)?.category_id).toBeNull();
     expect(s.budgets.length).toBe(before - 1);
   });
+
+  const DUP = /duplicate key value violates unique constraint "categories_user_id_name_kind_key"/;
+
+  it('rejects a duplicate name and kind on create, allows another kind', async () => {
+    await createCategory({ name: 'Dupe', kind: 'expense' });
+    const err = await createCategory({ name: 'Dupe', kind: 'expense' }).catch((e) => e);
+    expect(err).toBeInstanceOf(Error);
+    expect(err.message).toMatch(DUP);
+    expect(err.code).toBe('23505');
+    await expect(createCategory({ name: 'Dupe', kind: 'income' })).resolves.toBeTruthy();
+    await expect(createCategory({ name: 'dupe', kind: 'expense' })).resolves.toBeTruthy();
+  });
+
+  it('rejects a duplicate rename or kind change, but not a no-op self update', async () => {
+    const a = await createCategory({ name: 'RenA', kind: 'expense' });
+    const b = await createCategory({ name: 'RenB', kind: 'expense' });
+    await expect(updateCategory(b.id, { name: 'RenA' })).rejects.toThrow(DUP);
+    await createCategory({ name: 'RenB', kind: 'income' });
+    await expect(updateCategory(a.id, { name: 'RenB', kind: 'income' })).rejects.toThrow(DUP);
+    await expect(updateCategory(a.id, { name: 'RenA', color: '#000' })).resolves.toBeTruthy();
+  });
+
+  it('ignores undefined patch keys', async () => {
+    const c = await createCategory({ name: 'Keep', kind: 'expense', color: '#123' });
+    const u = await updateCategory(c.id, { color: undefined, name: 'Kept' });
+    expect(u.color).toBe('#123');
+    expect(u.name).toBe('Kept');
+  });
 });

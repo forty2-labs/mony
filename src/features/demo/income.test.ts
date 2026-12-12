@@ -114,4 +114,18 @@ describe('demo income', () => {
     row.notes = 'mutated';
     expect(getStore().income.find((x) => x.id === row.id)?.notes).not.toBe('mutated');
   });
+
+  it('ignores undefined patch keys', async () => {
+    const e = await createIncome({
+      ...base,
+      category_id: null,
+      amount_original: 3,
+      amount_base: 3,
+      occurred_on: '2096-02-02',
+      notes: 'keep me',
+    });
+    const u = await updateIncome(e.id, { notes: undefined, amount_base: 4 });
+    expect(u.notes).toBe('keep me');
+    expect(u.amount_base).toBe(4);
+  });
 });

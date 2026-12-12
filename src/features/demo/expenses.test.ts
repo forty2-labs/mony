@@ -114,4 +114,18 @@ describe('demo expenses', () => {
     row.notes = 'mutated';
     expect(getStore().expenses.find((x) => x.id === row.id)?.notes).not.toBe('mutated');
   });
+
+  it('ignores undefined patch keys', async () => {
+    const e = await createExpense({
+      ...base,
+      category_id: null,
+      amount_original: 3,
+      amount_base: 3,
+      occurred_on: '2096-02-02',
+      notes: 'keep me',
+    });
+    const u = await updateExpense(e.id, { notes: undefined, amount_base: 4 });
+    expect(u.notes).toBe('keep me');
+    expect(u.amount_base).toBe(4);
+  });
 });

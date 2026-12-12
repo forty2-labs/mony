@@ -3,6 +3,7 @@ import type { ExpenseRow } from '@/shared/types/database';
 
 import { DEMO_USER_ID } from './demoMode';
 import { queryLedger } from './ledger';
+import { applyPatch } from './patch';
 import { clone, getStore, newId, nowIso } from './store';
 import type { DemoApi } from './types';
 
@@ -32,7 +33,8 @@ export const expenses: DemoApi['expenses'] = {
   async updateExpense(id, patch) {
     const row = getStore().expenses.find((e) => e.id === id);
     if (!row) throw new Error('Expense not found');
-    Object.assign(row, patch, { updated_at: nowIso() });
+    applyPatch(row, patch);
+    row.updated_at = nowIso();
     return clone(row);
   },
 

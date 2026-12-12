@@ -3,6 +3,7 @@ import type { IncomeRow } from '@/shared/types/database';
 
 import { DEMO_USER_ID } from './demoMode';
 import { queryLedger } from './ledger';
+import { applyPatch } from './patch';
 import { clone, getStore, newId, nowIso } from './store';
 import type { DemoApi } from './types';
 
@@ -34,7 +35,8 @@ export const income: DemoApi['income'] = {
   async updateIncome(id, patch) {
     const row = getStore().income.find((e) => e.id === id);
     if (!row) throw new Error('Income not found');
-    Object.assign(row, patch, { updated_at: nowIso() });
+    applyPatch(row, patch);
+    row.updated_at = nowIso();
     return clone(row);
   },
 
