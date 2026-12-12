@@ -43,9 +43,9 @@ describe('DemoApi contract', () => {
   }
 
   it('stubs reject and are detectable', async () => {
-    expect(isStub(demoApi.loans.listLoans)).toBe(true);
-    await expect(demoApi.loans.listLoans()).rejects.toThrow(
-      'demo: loans.listLoans not implemented',
+    expect(isStub(demoApi.dashboard.fetchOverview)).toBe(true);
+    await expect(demoApi.dashboard.fetchOverview()).rejects.toThrow(
+      'demo: dashboard.fetchOverview not implemented',
     );
     expect(isStub(() => 1)).toBe(false);
   });
