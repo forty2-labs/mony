@@ -71,7 +71,10 @@ const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), 
 export function generateDemoData(today: Date): DemoData {
   let counter = 0;
   const nextId = () => `00000000-0000-4000-9000-${(++counter).toString(16).padStart(12, '0')}`;
-  const stamp = `${iso(today)}T09:00:00.000Z`;
+  // Stamped in the past so anything a visitor creates sorts above the seed.
+  const stamp = `${iso(addDays(today, -1))}T09:00:00.000Z`;
+  const todayIso = iso(today);
+  const ledgerStamp = (day: string) => `${day}T${day >= todayIso ? '00' : '09'}:00:00.000Z`;
   const base = { user_id: DEMO_USER_ID };
 
   const profile: ProfileRow = {
@@ -124,8 +127,8 @@ export function generateDemoData(today: Date): DemoData {
     amount_base: r.amount_base,
     occurred_on: r.occurred_on,
     notes: r.notes,
-    created_at: `${r.occurred_on}T09:00:00.000Z`,
-    updated_at: `${r.occurred_on}T09:00:00.000Z`,
+    created_at: ledgerStamp(r.occurred_on),
+    updated_at: ledgerStamp(r.occurred_on),
     deleted_at: null,
   }));
   const income: IncomeRow[] = sample.income.map((r) => ({
@@ -139,8 +142,8 @@ export function generateDemoData(today: Date): DemoData {
     amount_base: r.amount_base,
     occurred_on: r.occurred_on,
     notes: r.notes,
-    created_at: `${r.occurred_on}T09:00:00.000Z`,
-    updated_at: `${r.occurred_on}T09:00:00.000Z`,
+    created_at: ledgerStamp(r.occurred_on),
+    updated_at: ledgerStamp(r.occurred_on),
     deleted_at: null,
   }));
 

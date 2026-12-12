@@ -9,6 +9,21 @@ const decimals2 = (n: number) => Math.abs(n * 100 - Math.round(n * 100)) < 1e-6;
 describe('generateDemoData', () => {
   const data = generateDemoData(TODAY);
 
+  it('never stamps rows after the start of today, so new rows sort above them', () => {
+    const limit = '2026-11-22T00:00:00.000Z';
+    const stamps = [
+      data.profile,
+      ...data.categories,
+      ...data.expenses,
+      ...data.income,
+      ...data.budgets,
+      ...data.goals,
+      ...data.loans,
+      ...data.subscriptions,
+    ].flatMap((r) => [r.created_at, r.updated_at]);
+    for (const s of stamps) expect(s <= limit, s).toBe(true);
+  });
+
   it('is deterministic', () => {
     expect(generateDemoData(new Date(2026, 10, 22))).toEqual(data);
   });

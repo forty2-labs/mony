@@ -1,6 +1,6 @@
 import type { DemoApi } from './types';
 
-/** Fixed, plausible GBP value of one unit of each currency. Covers everything the generator uses. */
+/** Fixed, plausible GBP value of one unit of each currency. Covers every code in CURRENCIES. */
 const GBP_PER_UNIT: Record<string, number> = {
   GBP: 1,
   EUR: 0.8542,
@@ -16,6 +16,15 @@ const GBP_PER_UNIT: Record<string, number> = {
   SEK: 0.073,
   TRY: 0.023,
   ZAR: 0.043,
+  CNY: 0.109,
+  NOK: 0.074,
+  DKK: 0.1145,
+  NZD: 0.47,
+  SGD: 0.59,
+  HKD: 0.101,
+  AED: 0.215,
+  BRL: 0.14,
+  ETB: 0.0058,
 };
 
 export const fx: DemoApi['fx'] = {
