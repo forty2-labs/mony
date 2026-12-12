@@ -45,6 +45,12 @@ from the CSV exports your bank already gives you.
 **Built with** React, TypeScript, Vite, Tailwind CSS and TanStack Query, on Supabase (Postgres, Auth,
 Edge Functions).
 
+## Try the demo
+
+Click **Try the demo** on the landing page or the sign-in page to explore the full app on sample
+data. The demo runs entirely in your browser: nothing is sent to a server, and your changes reset
+when you refresh.
+
 ## Quick start
 
 You need Node 20+ and Docker.
