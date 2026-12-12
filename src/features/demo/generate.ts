@@ -79,7 +79,7 @@ export function generateDemoData(today: Date): DemoData {
     display_name: 'Alex',
     base_currency: 'GBP',
     inactivity_timeout_minutes: 30,
-    internal_transfer_names: [],
+    internal_transfer_names: ['Alex Morgan'],
     created_at: stamp,
     updated_at: stamp,
   };
