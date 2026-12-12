@@ -10,6 +10,8 @@ import {
 import type { Session, User } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
 
+import { demoSession, leaveDemo } from '@/features/demo/demoAuth';
+import { DEMO_UNAVAILABLE, enterDemo, isDemoMode } from '@/features/demo/demoMode';
 import { resetVisits } from '@/shared/lib/firstVisit';
 import { supabase } from '@/shared/lib/supabase';
 
@@ -36,6 +38,8 @@ interface AuthContextValue {
   /** True after arriving from a password-reset link, until the password is changed. */
   passwordRecovery: boolean;
   signOut: () => Promise<void>;
+  /** Enter the in-browser demo (no account, no network). The caller navigates to '/'. */
+  startDemo: () => void;
 }
 
 /**
@@ -44,12 +48,20 @@ interface AuthContextValue {
  */
 const confirmUrl = () => `${window.location.origin}/auth/confirm`;
 
+type AuthActions = Omit<
+  AuthContextValue,
+  'session' | 'user' | 'loading' | 'passwordRecovery' | 'startDemo'
+>;
+
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
+  // A refresh inside the demo stays in it: no Supabase auth calls at all.
+  const [session, setSession] = useState<Session | null>(() =>
+    isDemoMode() ? demoSession() : null,
+  );
+  const [loading, setLoading] = useState(() => !isDemoMode());
   const [passwordRecovery, setPasswordRecovery] = useState(false);
   const userId = session?.user.id ?? null;
 
@@ -66,6 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [userId, queryClient]);
 
   useEffect(() => {
+    if (isDemoMode()) return;
     let active = true;
 
     supabase.auth.getSession().then(({ data }) => {
@@ -96,12 +109,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const value = useMemo<AuthContextValue>(
-    () => ({
-      session,
-      user: session?.user ?? null,
-      loading,
-      passwordRecovery,
+  const value = useMemo<AuthContextValue>(() => {
+    const real: AuthActions = {
       async signInWithPassword(email, password) {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -149,9 +158,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { error } = await supabase.auth.signOut();
         if (error) throw error;
       },
-    }),
-    [session, loading, passwordRecovery],
-  );
+    };
+
+    const unavailable = () => Promise.reject(new Error(DEMO_UNAVAILABLE));
+    const demoActions: typeof real = {
+      signInWithPassword: unavailable,
+      signUpWithPassword: unavailable,
+      signInWithOtp: unavailable,
+      sendPasswordReset: unavailable,
+      verifyEmailLink: unavailable,
+      updatePassword: unavailable,
+      // A full reload resets the store and every cache; navigation is the helper's job.
+      signOut: async () => leaveDemo('/'),
+    };
+
+    return {
+      session,
+      user: session?.user ?? null,
+      loading,
+      passwordRecovery,
+      ...(isDemoMode() ? demoActions : real),
+      startDemo() {
+        enterDemo();
+        // The user-change effect ignores null -> demo, so clear cached real data explicitly.
+        queryClient.clear();
+        resetVisits();
+        setPasswordRecovery(false);
+        setSession(demoSession());
+        setLoading(false);
+      },
+    };
+    // session is in the deps so the isDemoMode() choice is re-evaluated after enter/exit.
+  }, [session, loading, passwordRecovery, queryClient]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
