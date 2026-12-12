@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { useAuth } from '@/features/auth/AuthProvider';
+import { DEMO_UNAVAILABLE, isDemoMode } from '@/features/demo/demoMode';
 import { normaliseTransferNames, type ProfilePatch } from '@/features/profile/api';
 import { useProfile, useUpdateProfile } from '@/features/profile/hooks';
 import { Modal } from '@/shared/components/Modal';
@@ -53,6 +54,7 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 export function SettingsPage() {
   const { user, signOut } = useAuth();
   const demo = isDemoAccount(user);
+  const inDemoMode = isDemoMode();
   const toast = useToast();
   const profile = useProfile();
   const updateProfile = useUpdateProfile();
@@ -199,7 +201,8 @@ export function SettingsPage() {
               <button
                 className="btn-ghost border border-danger/40 text-danger"
                 onClick={() => setDeleteOpen(true)}
-                disabled={demo}
+                disabled={demo || inDemoMode}
+                title={inDemoMode ? DEMO_UNAVAILABLE : undefined}
               >
                 Delete account
               </button>

@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 
+import { TryDemoButton } from '@/features/demo/TryDemoButton';
 import { LogoMark } from '@/shared/components/Logo';
 import { ThemeToggle } from '@/shared/theme/ThemeToggle';
 
@@ -238,6 +239,17 @@ export function LoginPage() {
             </button>
           )}
         </div>
+
+        {mode === 'signin' && (
+          <div className="mt-4 flex flex-col items-center gap-3">
+            <div className="flex w-full items-center gap-3 text-xs text-content-muted">
+              <span className="h-px flex-1 bg-border" />
+              or
+              <span className="h-px flex-1 bg-border" />
+            </div>
+            <TryDemoButton className="btn-ghost w-full border border-border" />
+          </div>
+        )}
 
         {import.meta.env.DEV && <DevLoginTools signIn={signInWithPassword} />}
       </motion.div>

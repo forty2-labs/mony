@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 
+import { TryDemoButton } from '@/features/demo/TryDemoButton';
 import { LogoMark, Wordmark } from '@/shared/components/Logo';
 import { TestingBanner } from '@/shared/components/TestingBanner';
 
@@ -138,6 +139,7 @@ function Hero() {
           >
             Explore the preview
           </a>
+          <TryDemoButton className="btn border border-logo-ink/25 px-6 py-3 text-base text-logo-ink hover:bg-logo-ink/10" />
         </div>
       </div>
     </section>

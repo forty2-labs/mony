@@ -87,7 +87,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let active = true;
 
     supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
+      // A late real session must not overwrite the demo session.
+      if (!active || isDemoMode()) return;
       setSession(data.session);
       // A reload mid-reset must still require the new password (MON-9).
       setPasswordRecovery(isRecovering(data.session?.user.id ?? null));
