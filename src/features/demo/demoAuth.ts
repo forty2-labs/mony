@@ -1,6 +1,7 @@
+// Statically imported by AuthProvider (main bundle): keep this file tiny, importing only demoMode and types.
 import type { Session } from '@supabase/supabase-js';
 
-import { DEMO_EMAIL, DEMO_USER_ID, exitDemo } from './demoMode';
+import { DEMO_EMAIL, DEMO_USER_ID, exitDemo, isDemoMode } from './demoMode';
 
 /** A fake signed-in session. Its tokens are dummies and are never sent anywhere. */
 export function demoSession(): Session {
@@ -29,4 +30,14 @@ export function leaveDemo(
 ): void {
   exitDemo();
   navigate(to);
+}
+
+/** The demo may only start for signed-out visitors (or when already in it), never over a real session. */
+export function canStartDemo(session: Session | null): boolean {
+  return session === null || session.user.id === DEMO_USER_ID;
+}
+
+/** Supabase auth events must not overwrite the fake session while the demo flag is on. */
+export function shouldIgnoreAuthEvent(): boolean {
+  return isDemoMode();
 }

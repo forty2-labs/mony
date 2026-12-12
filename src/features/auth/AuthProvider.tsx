@@ -10,7 +10,12 @@ import {
 import type { Session, User } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { demoSession, leaveDemo } from '@/features/demo/demoAuth';
+import {
+  canStartDemo,
+  demoSession,
+  leaveDemo,
+  shouldIgnoreAuthEvent,
+} from '@/features/demo/demoAuth';
 import { DEMO_UNAVAILABLE, enterDemo, isDemoMode } from '@/features/demo/demoMode';
 import { resetVisits } from '@/shared/lib/firstVisit';
 import { supabase } from '@/shared/lib/supabase';
@@ -92,6 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (shouldIgnoreAuthEvent()) return;
       if (event === 'PASSWORD_RECOVERY' && nextSession) {
         rememberRecovery(nextSession.user.id);
         setPasswordRecovery(true);
@@ -179,6 +185,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       passwordRecovery,
       ...(isDemoMode() ? demoActions : real),
       startDemo() {
+        if (!canStartDemo(session)) throw new Error('Sign out to try the demo');
         enterDemo();
         // The user-change effect ignores null -> demo, so clear cached real data explicitly.
         queryClient.clear();
