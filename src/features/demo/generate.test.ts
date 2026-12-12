@@ -87,4 +87,23 @@ describe('generateDemoData', () => {
     }
     for (const b of data.budgets) expect(decimals2(b.amount_base)).toBe(true);
   });
+
+  it('marks the demo user as a transfer name', () => {
+    expect(data.profile.internal_transfer_names).toEqual(['Alex Morgan']);
+  });
+
+  it('does not add the fallback invoice once salary has landed', () => {
+    const late = generateDemoData(new Date(2026, 10, 26));
+    const nov = late.income.filter((r) => r.occurred_on.startsWith('2026-11'));
+    expect(nov.length).toBeGreaterThan(0);
+    expect(nov.some((r) => r.notes === 'Monthly salary')).toBe(true);
+    expect(late.income.filter((r) => r.notes === 'Design invoice')).toHaveLength(0);
+  });
+
+  it('dates nothing after today on the 1st of a month', () => {
+    const first = generateDemoData(new Date(2026, 10, 1));
+    for (const r of [...first.expenses, ...first.income])
+      expect(r.occurred_on <= '2026-11-01').toBe(true);
+    expect(first.income.some((r) => r.occurred_on.startsWith('2026-11'))).toBe(true);
+  });
 });
