@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { demoApi } from './index';
-import { isStub } from './stub';
+import { isStub, stub } from './stub';
 import { PURE_EXPORTS } from './types';
 
 const loaders: Record<keyof typeof demoApi, () => Promise<Record<string, unknown>>> = {
@@ -43,10 +43,9 @@ describe('DemoApi contract', () => {
   }
 
   it('stubs reject and are detectable', async () => {
-    expect(isStub(demoApi.dashboard.fetchOverview)).toBe(true);
-    await expect(demoApi.dashboard.fetchOverview()).rejects.toThrow(
-      'demo: dashboard.fetchOverview not implemented',
-    );
+    const s = stub<() => Promise<unknown>>('x.y');
+    expect(isStub(s)).toBe(true);
+    await expect(s()).rejects.toThrow('demo: x.y not implemented');
     expect(isStub(() => 1)).toBe(false);
   });
 });
