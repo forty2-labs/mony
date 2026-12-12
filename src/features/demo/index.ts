@@ -1,3 +1,7 @@
+import { categories } from './categories';
+import { expenses } from './expenses';
+import { importApi } from './import';
+import { income } from './income';
 import { stub } from './stub';
 import type { DemoApi } from './types';
 
@@ -9,29 +13,14 @@ export const demoApi: DemoApi = {
     deleteBudget: stub('budgets.deleteBudget'),
     copyBudgets: stub('budgets.copyBudgets'),
   },
-  categories: {
-    listCategories: stub('categories.listCategories'),
-    createCategory: stub('categories.createCategory'),
-    updateCategory: stub('categories.updateCategory'),
-    deleteCategory: stub('categories.deleteCategory'),
-  },
+  categories,
   dashboard: {
     fetchOverview: stub('dashboard.fetchOverview'),
     fetchExpenseHeatmap: stub('dashboard.fetchExpenseHeatmap'),
   },
-  expenses: {
-    listExpenses: stub('expenses.listExpenses'),
-    createExpense: stub('expenses.createExpense'),
-    updateExpense: stub('expenses.updateExpense'),
-    deleteExpense: stub('expenses.deleteExpense'),
-  },
-  import: { bulkImport: stub('import.bulkImport') },
-  income: {
-    listIncome: stub('income.listIncome'),
-    createIncome: stub('income.createIncome'),
-    updateIncome: stub('income.updateIncome'),
-    deleteIncome: stub('income.deleteIncome'),
-  },
+  expenses,
+  import: importApi,
+  income,
   loans: {
     listLoans: stub('loans.listLoans'),
     createLoan: stub('loans.createLoan'),
