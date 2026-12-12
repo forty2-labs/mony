@@ -1,3 +1,4 @@
+import { demoOr } from '@/features/demo/delegate';
 import type { ExpenseInput } from '@/features/expenses/api';
 import type { IncomeInput } from '@/features/income/api';
 import { supabase } from '@/shared/lib/supabase';
@@ -38,6 +39,8 @@ async function insertChunked(
  * requires it); every other field is already frozen by the review step.
  */
 export async function bulkImport(payload: BulkImportPayload): Promise<BulkImportResult> {
+  const demo = demoOr('import', 'bulkImport', [payload]);
+  if (demo) return demo;
   const user_id = await currentUserId();
 
   if (payload.expenses.length > 0) {

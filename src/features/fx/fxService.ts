@@ -1,3 +1,4 @@
+import { demoOr } from '@/features/demo/delegate';
 import { BASE_CURRENCY } from '@/shared/lib/env';
 import { supabase } from '@/shared/lib/supabase';
 
@@ -63,6 +64,8 @@ export async function fetchRateToBase(
   date: string,
   to: string = BASE_CURRENCY,
 ): Promise<RateResult | null> {
+  const demo = demoOr('fx', 'fetchRateToBase', [from, date, to]);
+  if (demo) return demo;
   if (from === to) return { rate: 1, source: 'identity' };
 
   const asOf = isoDate(date);

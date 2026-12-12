@@ -1,3 +1,4 @@
+import { demoOr } from '@/features/demo/delegate';
 import { fetchAll } from '@/shared/lib/fetchAll';
 import { supabase } from '@/shared/lib/supabase';
 import type { IncomeRow } from '@/shared/types/database';
@@ -44,6 +45,8 @@ async function currentUserId(): Promise<string> {
 }
 
 export async function listIncome(filters: IncomeFilters = {}): Promise<IncomeWithCategory[]> {
+  const demo = demoOr('income', 'listIncome', [filters]);
+  if (demo) return demo;
   const build = () => {
     let q = supabase.from('income').select(SELECT).is('deleted_at', null);
 
@@ -80,6 +83,8 @@ export async function listIncome(filters: IncomeFilters = {}): Promise<IncomeWit
 }
 
 export async function createIncome(input: IncomeInput): Promise<IncomeRow> {
+  const demo = demoOr('income', 'createIncome', [input]);
+  if (demo) return demo;
   const user_id = await currentUserId();
   const { data, error } = await supabase
     .from('income')
@@ -91,6 +96,8 @@ export async function createIncome(input: IncomeInput): Promise<IncomeRow> {
 }
 
 export async function updateIncome(id: string, patch: Partial<IncomeInput>): Promise<IncomeRow> {
+  const demo = demoOr('income', 'updateIncome', [id, patch]);
+  if (demo) return demo;
   const { data, error } = await supabase
     .from('income')
     .update(patch)
@@ -102,6 +109,8 @@ export async function updateIncome(id: string, patch: Partial<IncomeInput>): Pro
 }
 
 export async function deleteIncome(id: string): Promise<void> {
+  const demo = demoOr('income', 'deleteIncome', [id]);
+  if (demo) return demo;
   const { error } = await supabase
     .from('income')
     .update({ deleted_at: new Date().toISOString() })

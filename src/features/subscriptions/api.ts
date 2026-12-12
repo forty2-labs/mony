@@ -1,3 +1,4 @@
+import { demoOr } from '@/features/demo/delegate';
 import { supabase } from '@/shared/lib/supabase';
 import type { BillingCycle, SubscriptionRow } from '@/shared/types/database';
 
@@ -34,6 +35,8 @@ async function currentUserId(): Promise<string> {
 }
 
 export async function listSubscriptions(): Promise<SubscriptionRow[]> {
+  const demo = demoOr('subscriptions', 'listSubscriptions', []);
+  if (demo) return demo;
   const { data, error } = await supabase
     .from('subscriptions')
     .select('*')
@@ -44,6 +47,8 @@ export async function listSubscriptions(): Promise<SubscriptionRow[]> {
 }
 
 export async function createSubscription(input: SubscriptionInput): Promise<SubscriptionRow> {
+  const demo = demoOr('subscriptions', 'createSubscription', [input]);
+  if (demo) return demo;
   const user_id = await currentUserId();
   const { data, error } = await supabase
     .from('subscriptions')
@@ -58,6 +63,8 @@ export async function updateSubscription(
   id: string,
   patch: Partial<SubscriptionInput>,
 ): Promise<SubscriptionRow> {
+  const demo = demoOr('subscriptions', 'updateSubscription', [id, patch]);
+  if (demo) return demo;
   const { data, error } = await supabase
     .from('subscriptions')
     .update(patch)
@@ -69,6 +76,8 @@ export async function updateSubscription(
 }
 
 export async function deleteSubscription(id: string): Promise<void> {
+  const demo = demoOr('subscriptions', 'deleteSubscription', [id]);
+  if (demo) return demo;
   const { error } = await supabase.from('subscriptions').delete().eq('id', id);
   if (error) throw error;
 }
