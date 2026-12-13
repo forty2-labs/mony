@@ -1,3 +1,4 @@
+import { demoOr } from '@/features/demo/delegate';
 import { fetchAll } from '@/shared/lib/fetchAll';
 import { supabase } from '@/shared/lib/supabase';
 import type { ExpenseRow } from '@/shared/types/database';
@@ -44,6 +45,8 @@ async function currentUserId(): Promise<string> {
 }
 
 export async function listExpenses(filters: ExpenseFilters = {}): Promise<ExpenseWithCategory[]> {
+  const demo = demoOr('expenses', 'listExpenses', [filters]);
+  if (demo) return demo;
   const build = () => {
     let q = supabase.from('expenses').select(SELECT).is('deleted_at', null);
 
@@ -80,6 +83,8 @@ export async function listExpenses(filters: ExpenseFilters = {}): Promise<Expens
 }
 
 export async function createExpense(input: ExpenseInput): Promise<ExpenseRow> {
+  const demo = demoOr('expenses', 'createExpense', [input]);
+  if (demo) return demo;
   const user_id = await currentUserId();
   const { data, error } = await supabase
     .from('expenses')
@@ -91,6 +96,8 @@ export async function createExpense(input: ExpenseInput): Promise<ExpenseRow> {
 }
 
 export async function updateExpense(id: string, patch: Partial<ExpenseInput>): Promise<ExpenseRow> {
+  const demo = demoOr('expenses', 'updateExpense', [id, patch]);
+  if (demo) return demo;
   const { data, error } = await supabase
     .from('expenses')
     .update(patch)
@@ -103,6 +110,8 @@ export async function updateExpense(id: string, patch: Partial<ExpenseInput>): P
 
 /** Soft delete — sets deleted_at; row is filtered out of all reads. */
 export async function deleteExpense(id: string): Promise<void> {
+  const demo = demoOr('expenses', 'deleteExpense', [id]);
+  if (demo) return demo;
   const { error } = await supabase
     .from('expenses')
     .update({ deleted_at: new Date().toISOString() })

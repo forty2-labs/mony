@@ -1,3 +1,4 @@
+import { demoOr } from '@/features/demo/delegate';
 import { fetchAll } from '@/shared/lib/fetchAll';
 import { supabase } from '@/shared/lib/supabase';
 
@@ -76,6 +77,8 @@ export function monthLabel(month: string, opts?: Intl.DateTimeFormatOptions): st
  * from the range-scoped report so it doesn't refetch when the range changes.
  */
 export async function fetchOverview(): Promise<Overview> {
+  const demo = demoOr('dashboard', 'fetchOverview', []);
+  if (demo) return demo;
   const [balanceRes, recentExpRes, recentIncRes] = await Promise.all([
     // Summed in Postgres: fetching every row would hit the API's max_rows cap.
     supabase.rpc('account_balance'),
@@ -133,6 +136,8 @@ export async function fetchOverview(): Promise<Overview> {
  * rather than being skewed by a single large day.
  */
 export async function fetchExpenseHeatmap(): Promise<ExpenseHeatmap> {
+  const demo = demoOr('dashboard', 'fetchExpenseHeatmap', []);
+  if (demo) return demo;
   const today = new Date();
   const end = isoLocal(today);
 

@@ -1,3 +1,4 @@
+import { demoOr } from '@/features/demo/delegate';
 import { fetchAll } from '@/shared/lib/fetchAll';
 import { supabase } from '@/shared/lib/supabase';
 import type { BudgetRow } from '@/shared/types/database';
@@ -29,6 +30,8 @@ async function currentUserId(): Promise<string> {
 }
 
 export async function listBudgets(month: string): Promise<BudgetRow[]> {
+  const demo = demoOr('budgets', 'listBudgets', [month]);
+  if (demo) return demo;
   const { data, error } = await supabase
     .from('budgets')
     .select('*')
@@ -39,6 +42,8 @@ export async function listBudgets(month: string): Promise<BudgetRow[]> {
 
 /** Sum of (non-deleted) expenses per category for the given month. */
 export async function spendByCategory(month: string): Promise<Record<string, number>> {
+  const demo = demoOr('budgets', 'spendByCategory', [month]);
+  if (demo) return demo;
   const { start, end } = monthBounds(month);
   const data = await fetchAll((from, to) =>
     supabase
@@ -60,6 +65,8 @@ export async function spendByCategory(month: string): Promise<Record<string, num
 
 /** Create or update the budget for a category in a month (unique per those). */
 export async function upsertBudget(month: string, input: BudgetInput): Promise<BudgetRow> {
+  const demo = demoOr('budgets', 'upsertBudget', [month, input]);
+  if (demo) return demo;
   const user_id = await currentUserId();
   const { data, error } = await supabase
     .from('budgets')
@@ -79,12 +86,16 @@ export async function upsertBudget(month: string, input: BudgetInput): Promise<B
 }
 
 export async function deleteBudget(id: string): Promise<void> {
+  const demo = demoOr('budgets', 'deleteBudget', [id]);
+  if (demo) return demo;
   const { error } = await supabase.from('budgets').delete().eq('id', id);
   if (error) throw error;
 }
 
 /** Copy every budget from `fromMonth` into `toMonth` (upsert; overwrites clashes). */
 export async function copyBudgets(fromMonth: string, toMonth: string): Promise<number> {
+  const demo = demoOr('budgets', 'copyBudgets', [fromMonth, toMonth]);
+  if (demo) return demo;
   const source = await listBudgets(fromMonth);
   if (source.length === 0) return 0;
   const user_id = await currentUserId();

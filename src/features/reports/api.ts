@@ -1,3 +1,4 @@
+import { demoOr } from '@/features/demo/delegate';
 import { fetchAll } from '@/shared/lib/fetchAll';
 import { supabase } from '@/shared/lib/supabase';
 
@@ -16,6 +17,8 @@ const EXP_SELECT =
 const INC_SELECT = EXP_SELECT;
 
 export async function fetchReport(selection: RangeSelection): Promise<ReportData> {
+  const demo = demoOr('reports', 'fetchReport', [selection]);
+  if (demo) return demo;
   const range = resolveRange(selection);
 
   // Every read is paged: PostgREST caps each response at max_rows, so a single

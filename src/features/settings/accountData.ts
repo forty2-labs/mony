@@ -1,3 +1,4 @@
+import { demoOr } from '@/features/demo/delegate';
 import { fetchAll } from '@/shared/lib/fetchAll';
 import { supabase } from '@/shared/lib/supabase';
 
@@ -21,6 +22,8 @@ const EXPORT_TABLES = [
  * Soft-deleted transactions are included and marked by `deleted_at`.
  */
 export async function exportAllData(): Promise<Blob> {
+  const demo = demoOr('account', 'exportAllData', []);
+  if (demo) return demo;
   const { data: profile, error } = await supabase.from('profiles').select('*').single();
   if (error) throw error;
 
@@ -59,6 +62,8 @@ export type DeleteAccountResult = 'deleted' | 'reauthenticate' | 'mismatch' | 'd
  * caller is identified by their session token; `confirmEmail` must match it.
  */
 export async function deleteAccount(confirmEmail: string): Promise<DeleteAccountResult> {
+  const demo = demoOr('account', 'deleteAccount', [confirmEmail]);
+  if (demo) return demo;
   const { data, error } = await supabase.functions.invoke<{ deleted?: boolean; error?: string }>(
     'delete-account',
     { body: { confirmEmail } },

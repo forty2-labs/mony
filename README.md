@@ -45,6 +45,12 @@ from the CSV exports your bank already gives you.
 **Built with** React, TypeScript, Vite, Tailwind CSS and TanStack Query, on Supabase (Postgres, Auth,
 Edge Functions).
 
+## Try the demo
+
+Click **Try the demo** on the landing page or the sign-in page to explore the full app on sample
+data. The demo runs entirely in your browser: no data is sent to a server, and your changes reset
+when you refresh. It needs no setup or account.
+
 ## Quick start
 
 You need Node 20+ and Docker.
@@ -56,8 +62,10 @@ cp .env.local.example .env.local # the defaults work as-is
 npm run dev                      # http://localhost:5173
 ```
 
-Sign in with the demo account, **`demo@example.com` / `MonyDemo2026`**: a year of fictional data. In
-development the sign-in page has a one-click **Demo account** button.
+A seeded local test account, **`demo@example.com` / `MonyDemo2026`**, holds a year of fictional data
+for development. In development the sign-in page has a one-click **Demo account** button that
+signs in as it. This is a local development convenience, separate from the in-browser demo above,
+which needs no setup.
 
 | Local tool | Address                  | What it's for                                    |
 | ---------- | ------------------------ | ------------------------------------------------ |
@@ -148,8 +156,8 @@ mony is in its **testing phase**. Work is planned in stages and tracked in Linea
 - [x] CI and branch protection
 - [x] Email sign-in and reset links that work in any browser
 - [ ] Hosted sign-in hardening: real email provider, CAPTCHA, leaked-password check
-- [ ] One-click demo on the live site
-- [ ] Demo accounts can't change their email or password
+- [x] One-click in-browser demo (sample data, no account)
+- [ ] The seeded local test account can't change its email or password
 - [ ] Privacy policy, terms and cookie notice
 - [ ] Security review and security headers
 - [ ] Custom domain

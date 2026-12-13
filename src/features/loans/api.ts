@@ -1,3 +1,4 @@
+import { demoOr } from '@/features/demo/delegate';
 import { supabase } from '@/shared/lib/supabase';
 import type { LoanRow, LoanStatus } from '@/shared/types/database';
 
@@ -22,6 +23,8 @@ async function currentUserId(): Promise<string> {
 }
 
 export async function listLoans(filter: LoanStatusFilter = 'all'): Promise<LoanRow[]> {
+  const demo = demoOr('loans', 'listLoans', [filter]);
+  if (demo) return demo;
   let q = supabase.from('loans').select('*').order('created_at', { ascending: false });
   if (filter === 'open') q = q.in('status', ['outstanding', 'partially_repaid']);
   else if (filter !== 'all') q = q.eq('status', filter);
@@ -31,6 +34,8 @@ export async function listLoans(filter: LoanStatusFilter = 'all'): Promise<LoanR
 }
 
 export async function createLoan(input: LoanInput): Promise<LoanRow> {
+  const demo = demoOr('loans', 'createLoan', [input]);
+  if (demo) return demo;
   const user_id = await currentUserId();
   const { data, error } = await supabase
     .from('loans')
@@ -42,6 +47,8 @@ export async function createLoan(input: LoanInput): Promise<LoanRow> {
 }
 
 export async function updateLoan(id: string, patch: Partial<LoanInput>): Promise<LoanRow> {
+  const demo = demoOr('loans', 'updateLoan', [id, patch]);
+  if (demo) return demo;
   const { data, error } = await supabase
     .from('loans')
     .update(patch)
@@ -58,6 +65,8 @@ export async function updateLoan(id: string, patch: Partial<LoanInput>): Promise
  * status, so concurrent repayments can't overwrite each other.
  */
 export async function recordRepayment(id: string, amountBase: number): Promise<LoanRow> {
+  const demo = demoOr('loans', 'recordRepayment', [id, amountBase]);
+  if (demo) return demo;
   const { data, error } = await supabase.rpc('record_loan_repayment', {
     p_loan_id: id,
     p_amount_base: amountBase,
@@ -67,6 +76,8 @@ export async function recordRepayment(id: string, amountBase: number): Promise<L
 }
 
 export async function deleteLoan(id: string): Promise<void> {
+  const demo = demoOr('loans', 'deleteLoan', [id]);
+  if (demo) return demo;
   const { error } = await supabase.from('loans').delete().eq('id', id);
   if (error) throw error;
 }

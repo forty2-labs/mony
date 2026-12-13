@@ -1,3 +1,4 @@
+import { demoOr } from '@/features/demo/delegate';
 import { supabase } from '@/shared/lib/supabase';
 import type { ProfileRow } from '@/shared/types/database';
 
@@ -8,12 +9,16 @@ export type ProfilePatch = Partial<
 
 /** The signed-in user's profile. RLS restricts the table to the caller's own row. */
 export async function getProfile(): Promise<ProfileRow> {
+  const demo = demoOr('profile', 'getProfile', []);
+  if (demo) return demo;
   const { data, error } = await supabase.from('profiles').select('*').single();
   if (error) throw error;
   return data;
 }
 
 export async function updateProfile(userId: string, patch: ProfilePatch): Promise<ProfileRow> {
+  const demo = demoOr('profile', 'updateProfile', [userId, patch]);
+  if (demo) return demo;
   const { data, error } = await supabase
     .from('profiles')
     .update(patch)
