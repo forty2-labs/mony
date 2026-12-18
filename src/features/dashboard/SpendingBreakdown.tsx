@@ -1,17 +1,22 @@
 import type { ReportCategory } from '@/features/reports/api';
+import { CategoryBadge } from '@/shared/components/CategoryBadge';
 import { EmptyState } from '@/shared/components/EmptyState';
-import { Icon, type IconName } from '@/shared/components/Icon';
+import { type IconName } from '@/shared/components/Icon';
 import { Skeleton } from '@/shared/components/Skeleton';
 import { formatMoney } from '@/shared/lib/format';
 
 /** Categories listed on their own; the rest are folded into one "N others" row. */
 const SHOWN = 5;
 
+/** Neutral grey for the folded "N others" row (matches CategoryBadge's fallback). */
+const OTHERS_COLOR = '#98989D';
+
 const wholePounds = (v: number) => formatMoney(Math.round(v)).replace(/\.00$/, '');
 
 interface Row {
   name: string;
   icon: IconName;
+  color: string;
   total: number;
   pct: number;
 }
@@ -22,6 +27,7 @@ function rowsFor(categories: ReportCategory[]): Row[] {
   const rows: Row[] = shown.map((c) => ({
     name: c.name,
     icon: (c.icon as IconName) || 'tag',
+    color: c.color,
     total: c.total,
     pct: c.pct,
   }));
@@ -30,6 +36,7 @@ function rowsFor(categories: ReportCategory[]): Row[] {
     rows.push({
       name: `${rest.length} others`,
       icon: 'ellipsis',
+      color: OTHERS_COLOR,
       total: rest.reduce((a, c) => a + c.total, 0),
       pct: rest.reduce((a, c) => a + c.pct, 0),
     });
@@ -70,19 +77,17 @@ export function SpendingBreakdown({
         <ul className="flex flex-col gap-4">
           {rowsFor(categories).map((r) => (
             <li key={r.name} className="flex items-center gap-3">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-surface-2 text-content">
-                <Icon name={r.icon} size={16} />
-              </span>
+              <CategoryBadge color={r.color} icon={r.icon} size={32} />
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <div className="flex items-start gap-2 text-xs">
                   <span className="min-w-0 flex-1 truncate font-medium">{r.name}</span>
                   <span className="tabular-nums text-content-muted">{Math.round(r.pct)}%</span>
                   <span className="font-semibold tabular-nums">{wholePounds(r.total)}</span>
                 </div>
-                <div className="h-1.5 overflow-hidden rounded-[3px] bg-surface-2">
+                <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
                   <div
-                    className="h-full rounded-[3px] bg-brand"
-                    style={{ width: `${Math.min(100, r.pct)}%` }}
+                    className="h-full rounded-full"
+                    style={{ width: `${Math.min(100, r.pct)}%`, backgroundColor: r.color }}
                   />
                 </div>
               </div>

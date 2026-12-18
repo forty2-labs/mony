@@ -32,7 +32,7 @@ const CATEGORY_SEED: [string, CategoryRow['kind'], string, string][] = [
   ['Shopping', 'expense', '#FF9F0A', 'bag'],
   ['Transport', 'expense', '#0A84FF', 'car'],
   ['Travel', 'expense', '#64D2FF', 'plane'],
-  ['Housing', 'expense', '#8E8E93', 'home'],
+  ['Housing', 'expense', '#8A7B66', 'home'],
   ['Utilities', 'expense', '#5E5CE6', 'bolt'],
   ['Health', 'expense', '#30D158', 'activity'],
   ['Personal Care', 'expense', '#FF66B2', 'sparkles'],

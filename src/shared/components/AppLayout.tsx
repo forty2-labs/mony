@@ -34,7 +34,7 @@ export function AppLayout() {
             <div
               className={cn(
                 // Phones: 16px gutters and room for the bottom tab bar.
-                'mx-auto px-4 pb-28 pt-[72px] lg:px-8 lg:pb-8 lg:pt-[78px]',
+                'mx-auto px-4 pb-32 pt-[72px] lg:px-8 lg:pb-8 lg:pt-[78px]',
                 // The dashboard uses the full width; other pages stay a readable column.
                 location.pathname === '/' ? 'max-w-none' : 'max-w-6xl',
               )}

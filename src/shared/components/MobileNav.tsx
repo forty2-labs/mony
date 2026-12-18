@@ -56,24 +56,40 @@ export function MobileTopBar({ scrolled }: { scrolled: boolean }) {
   );
 }
 
+const TAB_CLASS =
+  'relative flex w-14 flex-col items-center gap-0.5 text-[11px] font-medium transition-colors';
+
+/** Icon and label of a tab; the active one sits on a capsule that slides between tabs. */
+function TabFace({ icon, label, active }: { icon: IconName; label: string; active: boolean }) {
+  return (
+    <>
+      <span className="relative grid h-8 w-12 place-items-center">
+        {active ? (
+          <motion.span
+            layoutId="tab-active"
+            transition={HEADER_SPRING}
+            className="absolute inset-0 rounded-full bg-surface-2"
+          />
+        ) : null}
+        <Icon
+          name={icon}
+          size={21}
+          className={cn('relative', active ? 'text-content' : 'text-brand-2')}
+        />
+      </span>
+      {label}
+    </>
+  );
+}
+
 function Tab({ to, icon, label }: { to: string; icon: IconName; label: string }) {
   return (
     <NavLink
       to={to}
       end={to === '/'}
-      className={({ isActive }) =>
-        cn(
-          'flex w-14 flex-col items-center gap-1 text-xs font-medium transition-colors',
-          isActive ? 'text-content' : 'text-content-muted',
-        )
-      }
+      className={({ isActive }) => cn(TAB_CLASS, isActive ? 'text-content' : 'text-content-muted')}
     >
-      {({ isActive }) => (
-        <>
-          <Icon name={icon} size={22} className={isActive ? 'text-content' : 'text-brand-2'} />
-          {label}
-        </>
-      )}
+      {({ isActive }) => <TabFace icon={icon} label={label} active={isActive} />}
     </NavLink>
   );
 }
@@ -106,21 +122,24 @@ export function MobileTabBar() {
 
   return (
     <>
-      <nav
+      <motion.nav
         aria-label="Primary"
         data-print-hide
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        initial={{ y: 96, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={HEADER_SPRING}
+        className="fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-md rounded-full border border-border/70 bg-surface/75 shadow-soft-lg backdrop-blur-xl backdrop-saturate-150 lg:hidden"
       >
-        <div className="mx-auto flex h-[68px] max-w-md items-center justify-between px-5">
+        <div className="flex h-16 items-center justify-between px-3">
           <Tab to="/" icon="dashboard" label="Home" />
           <Tab to="/expenses" icon="expenses" label="Expenses" />
           <button
             type="button"
             onClick={() => setQuickAdd(true)}
             aria-label="Quick add expense"
-            className="grid h-12 w-12 place-items-center rounded-full bg-brand text-brand-fg shadow-soft transition active:scale-95"
+            className="quick-add -mt-9 grid h-[60px] w-[60px] shrink-0 place-items-center rounded-full bg-logo-accent text-logo-tile ring-[5px] ring-bg transition-transform hover:scale-105 active:scale-95"
           >
-            <Icon name="plus" size={22} />
+            <Icon name="plus" size={26} strokeWidth={2.4} />
           </button>
           <Tab to="/budgets" icon="budgets" label="Budgets" />
           <button
@@ -128,20 +147,12 @@ export function MobileTabBar() {
             onClick={() => setMoreOpen(true)}
             aria-haspopup="dialog"
             aria-expanded={moreOpen}
-            className={cn(
-              'flex w-14 flex-col items-center gap-1 text-xs font-medium transition-colors',
-              inMore || moreOpen ? 'text-content' : 'text-content-muted',
-            )}
+            className={cn(TAB_CLASS, inMore || moreOpen ? 'text-content' : 'text-content-muted')}
           >
-            <Icon
-              name="ellipsis"
-              size={22}
-              className={inMore || moreOpen ? 'text-content' : 'text-brand-2'}
-            />
-            More
+            <TabFace icon="ellipsis" label="More" active={inMore || moreOpen} />
           </button>
         </div>
-      </nav>
+      </motion.nav>
 
       <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} />
 

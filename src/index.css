@@ -114,6 +114,34 @@
 }
 
 @layer components {
+  /* The raised Quick add button in the mobile tab bar: a lime disc with a
+     lime glow that slowly breathes, so it reads as the main action. */
+  .quick-add {
+    box-shadow:
+      0 10px 24px -6px rgb(var(--logo-accent) / 0.75),
+      0 2px 6px rgb(var(--logo-tile) / 0.25);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .quick-add {
+      animation: quick-add-glow 3.2s ease-in-out infinite;
+    }
+  }
+  @keyframes quick-add-glow {
+    50% {
+      box-shadow:
+        0 14px 32px -4px rgb(var(--logo-accent) / 0.95),
+        0 2px 6px rgb(var(--logo-tile) / 0.25);
+    }
+  }
+
+  /* A horizontally scrolling row without a visible scrollbar (swipe rows). */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Big, soft, flat white cards. */
   .card {
     @apply rounded-3xl border border-border bg-surface shadow-soft;

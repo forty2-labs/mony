@@ -35,8 +35,8 @@ export function LivePreview() {
       : undefined;
 
   return (
-    <div className="card p-4 shadow-soft-lg sm:p-5">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div className="card p-3 shadow-soft-lg sm:p-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 sm:mb-4">
         <span className="inline-flex items-center gap-2 rounded-full bg-surface-2 px-3 py-1 text-xs font-medium text-content-muted">
           <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden />
           Sample data
@@ -63,17 +63,21 @@ export function LivePreview() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          feature
-          label="Net saved"
-          value={formatMoney(report.net)}
-          accent={report.net < 0 ? 'danger' : 'brand'}
-          icon="trending-up"
-          tag={
-            report.savingsRate == null ? undefined : `${Math.round(report.savingsRate)}% of income`
-          }
-        />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="col-span-2 sm:col-span-1">
+          <StatCard
+            feature
+            label="Net saved"
+            value={formatMoney(report.net)}
+            accent={report.net < 0 ? 'danger' : 'brand'}
+            icon="trending-up"
+            tag={
+              report.savingsRate == null
+                ? undefined
+                : `${Math.round(report.savingsRate)}% of income`
+            }
+          />
+        </div>
         <StatCard
           label="Income"
           value={formatMoney(report.totalIncome)}
@@ -94,15 +98,17 @@ export function LivePreview() {
             higherIsGood={false}
           />
         </StatCard>
-        <StatCard
-          label="Avg monthly spend"
-          value={formatMoney(report.avgMonthlyExpenses)}
-          icon="budgets"
-          hint={`${report.txCount} transactions`}
-        />
+        <div className="col-span-2 sm:col-span-1">
+          <StatCard
+            label="Avg monthly spend"
+            value={formatMoney(report.avgMonthlyExpenses)}
+            icon="budgets"
+            hint={`${report.txCount} transactions`}
+          />
+        </div>
       </div>
 
-      <div className="mt-4 rounded-2xl border border-border p-3 sm:p-4">
+      <div className="mt-3 rounded-2xl border border-border p-3 sm:mt-4 sm:p-4">
         <Suspense fallback={<Skeleton className="h-80 w-full" />}>
           <TrendAreaChart data={report.trend} />
         </Suspense>
