@@ -4,6 +4,7 @@ import { useConfirm } from '@/shared/components/ConfirmDialog';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { Icon } from '@/shared/components/Icon';
 import { PageHeader } from '@/shared/components/PageHeader';
+import { RowActions } from '@/shared/components/RowActions';
 import { Skeleton } from '@/shared/components/Skeleton';
 import { useToast } from '@/shared/components/Toast';
 import { cn } from '@/shared/lib/cn';
@@ -179,10 +180,12 @@ function GoalCard({
             </p>
           )}
         </div>
-        <div className="flex items-center gap-0.5 opacity-0 transition group-hover:opacity-100">
-          <IconBtn name="edit" title="Edit" onClick={onEdit} />
-          <IconBtn name="trash" title="Delete" danger onClick={onDelete} />
-        </div>
+        <RowActions
+          actions={[
+            { icon: 'edit', label: 'Edit', onClick: onEdit },
+            { icon: 'trash', label: 'Delete', danger: true, onClick: onDelete },
+          ]}
+        />
       </div>
 
       <div className="mt-4">
@@ -209,30 +212,5 @@ function GoalCard({
         Add funds
       </button>
     </div>
-  );
-}
-
-function IconBtn({
-  name,
-  title,
-  onClick,
-  danger,
-}: {
-  name: 'edit' | 'trash';
-  title: string;
-  onClick: () => void;
-  danger?: boolean;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      title={title}
-      className={cn(
-        'rounded-lg p-1.5 text-content-muted hover:bg-surface-2',
-        danger ? 'hover:text-danger' : 'hover:text-content',
-      )}
-    >
-      <Icon name={name} size={16} />
-    </button>
   );
 }

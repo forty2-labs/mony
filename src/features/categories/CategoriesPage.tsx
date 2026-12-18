@@ -5,6 +5,7 @@ import { useConfirm } from '@/shared/components/ConfirmDialog';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { Icon } from '@/shared/components/Icon';
 import { PageHeader } from '@/shared/components/PageHeader';
+import { RowActions } from '@/shared/components/RowActions';
 import { Skeleton } from '@/shared/components/Skeleton';
 import { useToast } from '@/shared/components/Toast';
 import type { CategoryRow } from '@/shared/types/database';
@@ -145,22 +146,12 @@ function CategoryColumn({
             <li key={c.id} className="group flex items-center gap-3 px-5 py-3">
               <CategoryBadge color={c.color} icon={c.icon} size={32} />
               <span className="flex-1 text-sm">{c.name}</span>
-              <div className="flex items-center gap-1 opacity-0 transition group-hover:opacity-100">
-                <button
-                  onClick={() => onEdit(c)}
-                  className="rounded-lg p-1.5 text-content-muted hover:bg-surface-2 hover:text-content"
-                  title="Edit"
-                >
-                  <Icon name="edit" size={16} />
-                </button>
-                <button
-                  onClick={() => onDelete(c)}
-                  className="rounded-lg p-1.5 text-content-muted hover:bg-surface-2 hover:text-danger"
-                  title="Delete"
-                >
-                  <Icon name="trash" size={16} />
-                </button>
-              </div>
+              <RowActions
+                actions={[
+                  { icon: 'edit', label: 'Edit', onClick: () => onEdit(c) },
+                  { icon: 'trash', label: 'Delete', danger: true, onClick: () => onDelete(c) },
+                ]}
+              />
             </li>
           ))}
         </ul>

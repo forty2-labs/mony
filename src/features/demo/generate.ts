@@ -101,7 +101,8 @@ export function generateDemoData(today: Date): DemoData {
   const catId = (name: string, kind: CategoryRow['kind']) =>
     categories.find((c) => c.name === name && c.kind === kind)!.id;
 
-  const sample = generateSampleYear(today);
+  // Two years, so the dashboard has a previous year to compare against.
+  const sample = generateSampleYear(today, 24);
   // Salary lands on the 25th, so early in a month there'd be no income yet: add one invoice
   // paid on the 1st so the current month is never empty.
   const thisMonthPrefix = iso(today).slice(0, 7);

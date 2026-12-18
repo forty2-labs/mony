@@ -160,6 +160,31 @@
   }
 }
 
+/* Scroll-linked entrances: cards rise and fade in as they enter the
+   page's scroll view, and play back as they leave. Pure CSS, tied to scroll
+   position rather than time; browsers without scroll timelines and anyone
+   who prefers reduced motion just see the cards. Dialogs are excluded. */
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main .card:not([role='dialog']),
+    main .card-feature {
+      /* Backwards fill only: once in view the card has no transform left, so
+         fixed-position children (menus, dialogs) still place correctly. */
+      animation: card-enter linear backwards;
+      animation-timeline: view();
+      /* Done 160px into view, so tall cards finish as soon as short ones. */
+      animation-range: entry 0px entry 160px;
+    }
+  }
+}
+
 /* Print / "Save as PDF": drop the app shell and let the page flow onto paper.
    Used by the Reports page's Print action, but safe app-wide. */
 @media print {

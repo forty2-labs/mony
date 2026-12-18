@@ -149,7 +149,7 @@ export function CategoryMonthTable({
   }
 
   // Sticky cells need an opaque background so scrolled months don't show through.
-  const stickyCell = 'sticky left-0 z-10 bg-surface';
+  const stickyCell = 'sticky left-0 z-10';
   const amount = (v: number | undefined) =>
     v ? formatMoney(v) : <span className="text-content-muted/50">—</span>;
 
@@ -166,114 +166,98 @@ export function CategoryMonthTable({
     const better = kind === 'expense' ? diff < 0 : diff > 0;
     return better ? 'bg-success/15' : 'bg-danger/15';
   };
+  const cell = 'px-3 text-right tabular-nums';
 
   return (
-    <div ref={scroller} className="-mx-5 overflow-x-auto">
+    <div ref={scroller} className="overflow-x-auto">
       <table className="w-max min-w-full border-separate border-spacing-0 text-sm">
         <thead>
-          <tr className="text-xs text-content-muted">
+          <tr className="text-sm text-content-muted">
             <th
-              className={cn(
-                stickyCell,
-                'min-w-[200px] border-b border-r border-border px-5 pb-2 text-left font-medium',
-              )}
+              className={cn(stickyCell, 'min-w-[180px] bg-surface px-3 pb-3 text-left font-normal')}
             >
               Category
             </th>
             {months.map((m) => (
-              <th
-                key={m}
-                className="min-w-[96px] border-b border-border px-3 pb-2 text-right font-medium"
-              >
+              <th key={m} className="min-w-[96px] px-3 pb-3 text-right font-normal">
                 {monthHeading(m)}
               </th>
             ))}
-            <th className="min-w-[110px] border-b border-border px-5 pb-2 text-right font-medium">
-              Total
-            </th>
+            <th className="min-w-[110px] px-3 pb-3 text-right font-normal">Total</th>
           </tr>
         </thead>
-        {groups.map((g) => (
-          <tbody key={g.kind}>
-            <tr
-              className="cursor-pointer bg-surface-2 text-xs font-semibold"
-              onClick={() => toggle(g.kind)}
-            >
-              <td
-                className={cn(
-                  stickyCell,
-                  'border-b border-r border-border bg-surface-2 px-5 py-2',
-                  g.kind === 'income' ? 'text-success' : 'text-content',
-                )}
-              >
-                <button
-                  type="button"
-                  className="flex items-center gap-1.5"
-                  aria-expanded={!collapsed.has(g.kind)}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    toggle(g.kind);
-                  }}
-                >
-                  <Icon
-                    name="chevron-right"
-                    size={13}
-                    className={cn('transition-transform', !collapsed.has(g.kind) && 'rotate-90')}
-                  />
-                  {g.label}
-                  <span className="font-normal text-content-muted">({g.rows.length})</span>
-                </button>
-              </td>
-              {months.map((m, i) => (
-                <td
-                  key={m}
-                  className={cn(
-                    'border-b border-border px-3 py-2 text-right tabular-nums',
-                    trendTint(g.kind, g.byMonth, i),
-                  )}
-                >
-                  {amount(g.byMonth.get(m))}
-                </td>
-              ))}
-              <td className="border-b border-border px-5 py-2 text-right tabular-nums">
-                {formatMoney(g.total)}
-              </td>
-            </tr>
-            {!collapsed.has(g.kind) &&
-              g.rows.map((r) => (
-                <tr key={r.name} className="group">
-                  <td
-                    className={cn(
-                      stickyCell,
-                      'border-b border-r border-border px-5 py-2 transition group-hover:bg-surface-2',
-                    )}
+        {groups.map((g) => {
+          const open = !collapsed.has(g.kind);
+          return (
+            <tbody key={g.kind}>
+              <tr className="h-10 cursor-pointer font-semibold" onClick={() => toggle(g.kind)}>
+                <td className={cn(stickyCell, 'rounded-l-xl bg-surface-2 px-3')}>
+                  <button
+                    type="button"
+                    className="flex items-center gap-3 font-medium"
+                    aria-expanded={open}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggle(g.kind);
+                    }}
                   >
-                    <div className="flex items-center gap-2.5">
-                      <CategoryBadge color={r.color} icon={r.icon} size={26} />
-                      <span className="truncate">{r.name}</span>
-                    </div>
+                    <Icon
+                      name="chevron-right"
+                      size={14}
+                      className={cn('transition-transform', open && 'rotate-90')}
+                    />
+                    {g.label}
+                  </button>
+                </td>
+                {months.map((m, i) => (
+                  <td key={m} className={cn(cell, 'bg-surface-2', trendTint(g.kind, g.byMonth, i))}>
+                    {amount(g.byMonth.get(m))}
                   </td>
-                  {months.map((m, i) => {
-                    const tint = trendTint(g.kind, r.byMonth, i);
-                    return (
-                      <td
-                        key={m}
-                        className={cn(
-                          'border-b border-border px-3 py-2 text-right tabular-nums transition',
-                          tint || 'group-hover:bg-surface-2/60',
-                        )}
-                      >
-                        {amount(r.byMonth.get(m))}
-                      </td>
-                    );
-                  })}
-                  <td className="border-b border-border px-5 py-2 text-right font-semibold tabular-nums transition group-hover:bg-surface-2/60">
-                    {formatMoney(r.total)}
-                  </td>
-                </tr>
-              ))}
-          </tbody>
-        ))}
+                ))}
+                <td className={cn(cell, 'rounded-r-xl bg-surface-2')}>{formatMoney(g.total)}</td>
+              </tr>
+              {open &&
+                g.rows.map((r) => (
+                  <tr key={r.name} className="group h-10">
+                    <td
+                      className={cn(
+                        stickyCell,
+                        'border-b border-border bg-surface px-3 transition group-hover:bg-surface-2',
+                      )}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <CategoryBadge color={r.color} icon={r.icon} size={26} />
+                        <span className="truncate">{r.name}</span>
+                      </div>
+                    </td>
+                    {months.map((m, i) => {
+                      const tint = trendTint(g.kind, r.byMonth, i);
+                      return (
+                        <td
+                          key={m}
+                          className={cn(
+                            cell,
+                            'border-b border-border transition',
+                            tint || 'group-hover:bg-surface-2/60',
+                          )}
+                        >
+                          {amount(r.byMonth.get(m))}
+                        </td>
+                      );
+                    })}
+                    <td
+                      className={cn(
+                        cell,
+                        'border-b border-border font-semibold transition group-hover:bg-surface-2/60',
+                      )}
+                    >
+                      {formatMoney(r.total)}
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          );
+        })}
       </table>
     </div>
   );

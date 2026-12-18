@@ -53,7 +53,7 @@ export function StatCard({
           <circle cx="100" cy="100" r="95" fill="none" stroke="currentColor" strokeWidth="1.5" />
         </svg>
       ) : null}
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className={cn('text-sm font-medium', feature ? 'text-feature-fg' : 'text-content')}>
             {label}
@@ -63,8 +63,8 @@ export function StatCard({
         {icon ? (
           <span
             className={cn(
-              'grid h-10 w-10 shrink-0 place-items-center rounded-full',
-              feature ? 'bg-feature-fg/10 text-feature-accent' : 'bg-badge text-badge-fg',
+              'grid h-9 w-9 shrink-0 place-items-center rounded-full',
+              feature ? 'bg-feature-fg/[0.12] text-feature-accent' : 'bg-badge text-badge-fg',
             )}
           >
             <Icon name={icon} size={18} />
@@ -73,7 +73,7 @@ export function StatCard({
       </div>
       <p
         className={cn(
-          'mt-3 text-[1.75rem] font-semibold leading-tight tracking-tight tabular-nums',
+          'mt-3 text-[1.375rem] font-semibold leading-[30px] tracking-[-0.025em] tabular-nums sm:text-[1.625rem] sm:leading-[34px]',
           feature
             ? accent === 'danger'
               ? 'text-feature-negative'
