@@ -49,7 +49,7 @@ export function Sidebar() {
     <motion.aside
       animate={{ width: collapsed ? 78 : 240 }}
       transition={GLIDE}
-      className="relative flex h-full shrink-0 flex-col border-r border-border bg-surface py-4 z-10"
+      className="relative z-10 hidden h-full shrink-0 flex-col border-r border-border bg-surface py-4 lg:flex"
     >
       {/* Collapse toggle — floats on the divider edge, outside the clip region */}
       <button

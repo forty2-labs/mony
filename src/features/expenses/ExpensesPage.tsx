@@ -8,6 +8,7 @@ import { EmptyState } from '@/shared/components/EmptyState';
 import { type CommonFilters, EMPTY_FILTERS, FilterBar } from '@/shared/components/FilterBar';
 import { Icon } from '@/shared/components/Icon';
 import { PageHeader } from '@/shared/components/PageHeader';
+import { RowActions } from '@/shared/components/RowActions';
 import { Select } from '@/shared/components/Select';
 import { Skeleton } from '@/shared/components/Skeleton';
 import { useToast } from '@/shared/components/Toast';
@@ -240,15 +241,18 @@ export function ExpensesPage() {
                       </p>
                     )}
                   </div>
-                  <div className="flex items-center gap-0.5 opacity-0 transition group-hover:opacity-100">
-                    <IconBtn
-                      name="duplicate"
-                      title="Duplicate"
-                      onClick={() => handleDuplicate(e)}
-                    />
-                    <IconBtn name="edit" title="Edit" onClick={() => openEdit(e)} />
-                    <IconBtn name="trash" title="Delete" danger onClick={() => handleDelete(e)} />
-                  </div>
+                  <RowActions
+                    actions={[
+                      { icon: 'duplicate', label: 'Duplicate', onClick: () => handleDuplicate(e) },
+                      { icon: 'edit', label: 'Edit', onClick: () => openEdit(e) },
+                      {
+                        icon: 'trash',
+                        label: 'Delete',
+                        danger: true,
+                        onClick: () => handleDelete(e),
+                      },
+                    ]}
+                  />
                 </div>
               ))}
             </div>
@@ -304,29 +308,5 @@ export function ExpensesPage() {
         saving={create.isPending || update.isPending}
       />
     </div>
-  );
-}
-
-function IconBtn({
-  name,
-  title,
-  onClick,
-  danger,
-}: {
-  name: 'duplicate' | 'edit' | 'trash';
-  title: string;
-  onClick: () => void;
-  danger?: boolean;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      title={title}
-      className={`rounded-lg p-1.5 text-content-muted hover:bg-surface-2 ${
-        danger ? 'hover:text-danger' : 'hover:text-content'
-      }`}
-    >
-      <Icon name={name} size={16} />
-    </button>
   );
 }

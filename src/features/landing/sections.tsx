@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useId, useState } from 'react';
+import { type CSSProperties, type ReactNode, type UIEvent, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
@@ -43,15 +43,20 @@ function Section({
 }) {
   const reveal = useReveal();
   return (
-    <section id={id} className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
-      <motion.div {...reveal(0, { amount: 0.6 })} className="mb-12 max-w-2xl">
+    <section
+      id={id}
+      className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:scroll-mt-24 sm:px-6 sm:py-28"
+    >
+      <motion.div {...reveal(0, { amount: 0.6 })} className="mb-8 max-w-2xl sm:mb-12">
         <p className="mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-content-muted">
           {eyebrow}
         </p>
         <h2 className="text-balance text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.05] tracking-[-0.03em]">
           {title}
         </h2>
-        {intro ? <p className="mt-4 text-lg leading-relaxed text-content-muted">{intro}</p> : null}
+        {intro ? (
+          <p className="mt-4 text-base leading-relaxed text-content-muted sm:text-lg">{intro}</p>
+        ) : null}
       </motion.div>
       {children}
     </section>
@@ -135,14 +140,20 @@ export function Features() {
       title="Everything your money touches, in one calm place."
       intro="Built for everyday personal finance in pounds, with room for the other currencies life brings."
     >
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {FEATURES.map((f, i) => (
-          <motion.div key={f.title} {...reveal(i, { from: { y: 24 } })} className="card p-6">
-            <span className="icon-badge mb-5 h-11 w-11">
+          <motion.div
+            key={f.title}
+            {...reveal(i, { from: { y: 24 } })}
+            className="card flex items-start gap-4 p-5 sm:block sm:p-6"
+          >
+            <span className="icon-badge h-10 w-10 shrink-0 sm:mb-5 sm:h-11 sm:w-11">
               <Icon name={f.icon} size={20} />
             </span>
-            <h3 className="text-lg font-semibold tracking-tight">{f.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-content-muted">{f.body}</p>
+            <div>
+              <h3 className="text-base font-semibold tracking-tight sm:text-lg">{f.title}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-content-muted sm:mt-2">{f.body}</p>
+            </div>
           </motion.div>
         ))}
       </div>
@@ -163,7 +174,7 @@ export function Privacy() {
           <motion.li
             key={p}
             {...reveal(i, { from: { x: -24 }, step: 0.12 })}
-            className="flex gap-4 rounded-3xl border border-border p-6"
+            className="flex gap-4 rounded-3xl border border-border p-5 sm:p-6"
           >
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-success/15 text-success">
               <Icon name="check" size={16} />
@@ -182,8 +193,16 @@ function PriceCard({ tier, index }: { tier: PricingTier; index: number }) {
   return (
     <motion.div
       // The highlighted plan arrives last and grows in slightly, to draw the eye.
-      {...reveal(hi ? 3 : index, { from: hi ? { y: 32, scale: 0.96 } : { y: 32 }, step: 0.1 })}
-      className={cn('flex flex-col p-7', hi ? 'card-feature' : 'card')}
+      {...reveal(hi ? 3 : index, {
+        from: hi ? { y: 32, scale: 0.96 } : { y: 32 },
+        step: 0.1,
+        // In the phone swipe row only a sliver of the next plan shows; reveal it anyway.
+        amount: 0.05,
+      })}
+      className={cn(
+        'flex w-[84%] shrink-0 snap-center flex-col p-6 sm:w-[60%] sm:p-7 lg:w-auto',
+        hi ? 'card-feature' : 'card',
+      )}
     >
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold">{tier.name}</h3>
@@ -259,6 +278,63 @@ function ContactLine() {
   );
 }
 
+/**
+ * The plans: one row on wide screens; below that a swipeable row that shows
+ * one plan at a time with the next one peeking in, and dots for position.
+ */
+function PriceRow() {
+  const [active, setActive] = useState(0);
+  const onScroll = (e: UIEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    const cards = Array.from(el.children) as HTMLElement[];
+    const mid = el.scrollLeft + el.clientWidth / 2;
+    let best = 0;
+    cards.forEach((c, i) => {
+      const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
+      if (d < Math.abs(cards[best].offsetLeft + cards[best].offsetWidth / 2 - mid)) best = i;
+    });
+    setActive(best);
+  };
+  const go = (i: number) => {
+    const el = document.getElementById('price-row');
+    const card = el?.children[i] as HTMLElement | undefined;
+    if (el && card) {
+      el.scrollTo({
+        left: card.offsetLeft - (el.clientWidth - card.offsetWidth) / 2,
+        behavior: 'smooth',
+      });
+    }
+  };
+  return (
+    <>
+      <div
+        id="price-row"
+        onScroll={onScroll}
+        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:gap-4 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0 lg:pb-0"
+      >
+        {PRICING.map((t, i) => (
+          <PriceCard key={t.name} tier={t} index={i} />
+        ))}
+      </div>
+      <div className="mt-4 flex justify-center gap-2 lg:hidden" role="group" aria-label="Plans">
+        {PRICING.map((t, i) => (
+          <button
+            key={t.name}
+            type="button"
+            aria-label={`Show ${t.name}`}
+            aria-current={active === i}
+            onClick={() => go(i)}
+            className={cn(
+              'h-2 rounded-full transition-all',
+              active === i ? 'w-6 bg-brand' : 'w-2 bg-border',
+            )}
+          />
+        ))}
+      </div>
+    </>
+  );
+}
+
 export function Pricing() {
   return (
     <Section
@@ -267,11 +343,7 @@ export function Pricing() {
       title="Free to try. Yours for life for $20."
       intro="No subscription to remember. Use everything free while mony is in testing, keep it for good with one payment, or have your own copy set up."
     >
-      <div className="grid gap-4 lg:grid-cols-3">
-        {PRICING.map((t, i) => (
-          <PriceCard key={t.name} tier={t} index={i} />
-        ))}
-      </div>
+      <PriceRow />
       <ContactLine />
     </Section>
   );
@@ -283,7 +355,7 @@ function FaqItem({ q, a, index }: { q: string; a: string; index: number }) {
   const reveal = useReveal();
   const panelId = useId();
   return (
-    <motion.div {...reveal(index, { from: { y: 12 }, step: 0.06 })} className="px-6">
+    <motion.div {...reveal(index, { from: { y: 12 }, step: 0.06 })} className="px-5 sm:px-6">
       <h3>
         <button
           type="button"
@@ -336,10 +408,10 @@ export function Faq() {
 
 export function ClosingCta() {
   return (
-    <section className="px-4 pb-20 sm:px-6">
+    <section className="px-4 pb-14 sm:px-6 sm:pb-20">
       <div
         style={ON_DARK}
-        className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 rounded-[2rem] bg-logo-tile px-8 py-14 text-logo-ink sm:px-12 md:flex-row md:items-center"
+        className="mx-auto flex max-w-6xl flex-col items-stretch justify-between gap-7 rounded-[2rem] bg-logo-tile px-6 py-10 text-logo-ink sm:items-start sm:px-12 sm:py-14 md:flex-row md:items-center"
       >
         <div>
           <h2 className="text-balance text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.05] tracking-[-0.03em]">
@@ -361,10 +433,15 @@ export function ClosingCta() {
 export function Footer() {
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-2.5">
-          <LogoMark size={28} />
-          <Wordmark className="text-lg" />
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 sm:py-12 md:flex-row md:items-center md:justify-between">
+        <div className="flex items-center justify-between gap-4 md:contents">
+          <div className="flex items-center gap-2.5 md:order-first">
+            <LogoMark size={28} />
+            <Wordmark className="text-lg" />
+          </div>
+          <div className="md:order-last">
+            <ThemeToggle />
+          </div>
         </div>
         <nav
           aria-label="Footer"
@@ -383,7 +460,6 @@ export function Footer() {
             Sign in
           </Link>
         </nav>
-        <ThemeToggle />
       </div>
       <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-4 pb-10 text-xs text-content-muted sm:px-6">
         <span>© {new Date().getFullYear()} mony</span>

@@ -15,29 +15,35 @@ export function Delta({
   current,
   previous,
   higherIsGood,
+  compareLabel = 'vs previous period',
 }: {
   current: number;
   previous: number | undefined;
   higherIsGood: boolean;
+  /** What the change is measured against, e.g. "vs last year". */
+  compareLabel?: string;
 }) {
   if (previous == null) return null;
   const diff = current - previous;
   if (Math.abs(diff) < 0.005) {
-    return <p className="mt-1 text-xs text-content-muted">No change vs previous period</p>;
+    return <p className="mt-1 text-xs text-content-muted">No change {compareLabel}</p>;
   }
   const pct = previous !== 0 ? Math.abs(diff / previous) * 100 : null;
   const up = diff > 0;
   const good = higherIsGood ? up : !up;
   return (
     <p
-      className={cn('mt-1 flex items-center gap-1 text-xs', good ? 'text-success' : 'text-danger')}
+      className={cn(
+        'mt-1 flex flex-wrap items-center gap-x-1 text-xs',
+        good ? 'text-success' : 'text-danger',
+      )}
     >
       <Icon name={up ? 'chevron-up' : 'chevron-down'} size={13} />
-      <span className="tabular-nums">
+      <span className="whitespace-nowrap tabular-nums">
         {formatMoney(Math.abs(diff))}
         {pct != null ? ` · ${Math.round(pct)}%` : ''}
       </span>
-      <span className="text-content-muted">vs previous</span>
+      <span className="whitespace-nowrap text-content-muted">{compareLabel}</span>
     </p>
   );
 }
@@ -104,7 +110,8 @@ export function ExportMenu({ data }: { data: ReportData | undefined }) {
   return (
     <div className="relative">
       <button
-        className="btn-ghost h-9 text-sm"
+        className="btn-ghost"
+        aria-expanded={open}
         disabled={disabled}
         onClick={() => setOpen((o) => !o)}
       >
@@ -130,6 +137,15 @@ export function ExportMenu({ data }: { data: ReportData | undefined }) {
               onClick={() => {
                 downloadSummaryCsv(data);
                 setOpen(false);
+              }}
+            />
+            <MenuItem
+              label="Print / PDF"
+              hint="This page"
+              onClick={() => {
+                setOpen(false);
+                // Let the menu close before the print dialog snapshots the page.
+                requestAnimationFrame(() => window.print());
               }}
             />
           </div>

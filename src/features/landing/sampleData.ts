@@ -50,9 +50,23 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-export function generateSampleYear(today: Date): { expenses: ReportRow[]; income: ReportRow[] } {
-  const rand = mulberry32(2026);
-  const between = (min: number, max: number) => round2(min + rand() * (max - min));
+/**
+ * `months` of sample data ending today. The latest 12 months are the same
+ * whatever `months` is (older months draw from their own seed), so the demo's
+ * longer history agrees with the landing preview. Before that, the salary was
+ * a little lower and day-to-day spending a little higher, so year-on-year
+ * changes have something to show.
+ */
+export function generateSampleYear(
+  today: Date,
+  months = 12,
+): { expenses: ReportRow[]; income: ReportRow[] } {
+  const current = mulberry32(2026);
+  const earlier = mulberry32(2025);
+  let rand = current;
+  // Day-to-day spending ran a little higher the year before.
+  let spendScale = 1;
+  const between = (min: number, max: number) => round2((min + rand() * (max - min)) * spendScale);
   const pick = <T>(items: T[]) => items[Math.floor(rand() * items.length)];
   const todayIso = iso(today);
   const expenses: ReportRow[] = [];
@@ -82,12 +96,14 @@ export function generateSampleYear(today: Date): { expenses: ReportRow[]; income
     });
   };
 
-  for (let m = 11; m >= 0; m--) {
+  for (let m = months - 1; m >= 0; m--) {
+    rand = m >= 12 ? earlier : current;
+    spendScale = m >= 12 ? 1.35 : 1;
     const start = new Date(today.getFullYear(), today.getMonth() - m, 1);
     const day = (n: number) => new Date(start.getFullYear(), start.getMonth(), n);
     const inMonth = (d: Date) => d.getMonth() === start.getMonth();
 
-    add(income, day(25), CAT.Salary, 3450, 'Monthly salary');
+    add(income, day(25), CAT.Salary, m >= 12 ? 3000 : 3450, 'Monthly salary');
     if (m % 3 === 1) add(income, day(13), CAT.Freelance, between(450, 1100), 'Website project');
     if (m > 0) {
       const monthEnd = new Date(start.getFullYear(), start.getMonth() + 1, 0);

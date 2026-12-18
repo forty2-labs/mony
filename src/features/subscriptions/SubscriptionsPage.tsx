@@ -4,6 +4,7 @@ import { useConfirm } from '@/shared/components/ConfirmDialog';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { Icon } from '@/shared/components/Icon';
 import { PageHeader } from '@/shared/components/PageHeader';
+import { RowActions } from '@/shared/components/RowActions';
 import { Skeleton } from '@/shared/components/Skeleton';
 import { StatCard } from '@/shared/components/StatCard';
 import { useToast } from '@/shared/components/Toast';
@@ -98,7 +99,7 @@ export function SubscriptionsPage() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         <StatCard
           label="Per month"
           value={formatMoney(totals.monthly)}
@@ -207,44 +208,23 @@ function SubscriptionRowItem({
           {sub.next_payment_date && <> · next {formatDate(sub.next_payment_date)}</>}
         </p>
       </div>
-      <div className="text-right">
-        <p className="text-sm font-semibold tabular-nums">{formatMoney(monthly)}</p>
+      <div className="shrink-0 text-right">
+        <p className="whitespace-nowrap text-sm font-semibold tabular-nums">
+          {formatMoney(monthly)}
+        </p>
         <p className="text-xs text-content-muted">/mo</p>
       </div>
-      <div className="flex items-center gap-0.5 opacity-0 transition group-hover:opacity-100">
-        <IconBtn
-          name={sub.is_active ? 'moon' : 'sun'}
-          title={sub.is_active ? 'Pause' : 'Resume'}
-          onClick={onToggle}
-        />
-        <IconBtn name="edit" title="Edit" onClick={onEdit} />
-        <IconBtn name="trash" title="Delete" danger onClick={onDelete} />
-      </div>
+      <RowActions
+        actions={[
+          {
+            icon: sub.is_active ? 'moon' : 'sun',
+            label: sub.is_active ? 'Pause' : 'Resume',
+            onClick: onToggle,
+          },
+          { icon: 'edit', label: 'Edit', onClick: onEdit },
+          { icon: 'trash', label: 'Delete', danger: true, onClick: onDelete },
+        ]}
+      />
     </div>
-  );
-}
-
-function IconBtn({
-  name,
-  title,
-  onClick,
-  danger,
-}: {
-  name: 'edit' | 'trash' | 'moon' | 'sun';
-  title: string;
-  onClick: () => void;
-  danger?: boolean;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      title={title}
-      className={cn(
-        'rounded-lg p-1.5 text-content-muted hover:bg-surface-2',
-        danger ? 'hover:text-danger' : 'hover:text-content',
-      )}
-    >
-      <Icon name={name} size={16} />
-    </button>
   );
 }

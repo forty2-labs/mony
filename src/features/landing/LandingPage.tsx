@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 
 import { TryDemoButton } from '@/features/demo/TryDemoButton';
+import { Icon } from '@/shared/components/Icon';
 import { LogoMark, Wordmark } from '@/shared/components/Logo';
 import { TestingBanner } from '@/shared/components/TestingBanner';
 
@@ -43,7 +44,7 @@ function TopBar() {
         <div className="flex items-center gap-2">
           <Link
             to="/login"
-            className="hidden rounded-full px-4 py-2 text-sm font-medium text-logo-ink/85 transition hover:bg-logo-ink/10 hover:text-logo-ink sm:inline-flex"
+            className="inline-flex rounded-full px-3 py-2 text-sm font-medium text-logo-ink/85 transition hover:bg-logo-ink/10 hover:text-logo-ink sm:px-4"
           >
             Sign in
           </Link>
@@ -113,7 +114,7 @@ function Hero() {
   return (
     <section style={ON_DARK} className="relative overflow-hidden bg-logo-tile text-logo-ink">
       <RisingLine />
-      <div className="mx-auto max-w-6xl px-4 pb-48 pt-16 sm:px-6 sm:pt-24 lg:pb-56">
+      <div className="mx-auto max-w-6xl px-4 pb-44 pt-10 sm:px-6 sm:pb-48 sm:pt-24 lg:pb-56">
         <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-logo-ink/15 px-3 py-1 text-xs font-medium text-logo-ink/80">
           Personal finance for the UK · free while in testing
         </p>
@@ -122,24 +123,26 @@ function Hero() {
           <br />
           <span className="text-logo-accent">Your clarity.</span>
         </h1>
-        <p className="mt-6 max-w-xl text-lg leading-relaxed text-logo-ink/75">
+        <p className="mt-5 max-w-xl text-base leading-relaxed text-logo-ink/75 sm:mt-6 sm:text-lg">
           Spending, income, budgets, savings goals and money you’ve lent, in one calm place. Import
           the CSV your bank already gives you and see where it all goes.
         </p>
-        <div className="mt-8 flex flex-wrap items-center gap-3">
+        {/* Phones: two equal buttons, with the preview as a quiet link below them. */}
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
           <Link
             to="/login?mode=signup"
-            className="btn bg-logo-accent px-6 py-3 text-base text-logo-tile hover:brightness-105"
+            className="btn bg-logo-accent px-4 py-3 text-base text-logo-tile hover:brightness-105 sm:px-6"
           >
             Start free
           </Link>
           <a
             href="#preview"
-            className="btn border border-logo-ink/25 px-6 py-3 text-base text-logo-ink hover:bg-logo-ink/10"
+            className="btn order-last col-span-2 py-1.5 text-logo-ink/70 hover:text-logo-ink sm:order-none sm:border sm:border-logo-ink/25 sm:px-6 sm:py-3 sm:text-base sm:text-logo-ink sm:hover:bg-logo-ink/10"
           >
             Explore the preview
+            <Icon name="chevron-down" size={16} className="sm:hidden" />
           </a>
-          <TryDemoButton className="btn border border-logo-ink/25 px-6 py-3 text-base text-logo-ink hover:bg-logo-ink/10" />
+          <TryDemoButton className="btn border border-logo-ink/25 px-4 py-3 text-base text-logo-ink hover:bg-logo-ink/10 sm:px-6" />
         </div>
       </div>
     </section>

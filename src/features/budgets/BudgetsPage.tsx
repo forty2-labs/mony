@@ -101,7 +101,7 @@ export function BudgetsPage() {
 
       <MonthNav month={month} onChange={setMonth} />
 
-      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
           label="Budgeted"
           value={formatMoney(totals.budgeted)}
@@ -221,7 +221,7 @@ function BudgetRow({
     <div className="flex items-center gap-3 px-4 py-3">
       <CategoryBadge color={category.color} icon={category.icon} size={36} />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-3">
           <p className="truncate text-sm font-medium">{category.name}</p>
           <p className="shrink-0 text-xs text-content-muted tabular-nums">
             {formatMoney(spent)}
@@ -245,7 +245,7 @@ function BudgetRow({
           </p>
         )}
       </div>
-      <div className="relative w-32 shrink-0">
+      <div className="relative w-24 shrink-0 sm:w-32">
         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-content-muted">
           {currencySymbol(BASE_CURRENCY)}
         </span>

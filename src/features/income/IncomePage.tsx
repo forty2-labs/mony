@@ -6,6 +6,7 @@ import { EmptyState } from '@/shared/components/EmptyState';
 import { type CommonFilters, EMPTY_FILTERS, FilterBar } from '@/shared/components/FilterBar';
 import { Icon } from '@/shared/components/Icon';
 import { PageHeader } from '@/shared/components/PageHeader';
+import { RowActions } from '@/shared/components/RowActions';
 import { Select } from '@/shared/components/Select';
 import { Skeleton } from '@/shared/components/Skeleton';
 import { useToast } from '@/shared/components/Toast';
@@ -162,25 +163,19 @@ export function IncomePage() {
                   </p>
                 )}
               </div>
-              <div className="flex items-center gap-0.5 opacity-0 transition group-hover:opacity-100">
-                <button
-                  onClick={() => {
-                    setEditing(e);
-                    setModalOpen(true);
-                  }}
-                  title="Edit"
-                  className="rounded-lg p-1.5 text-content-muted hover:bg-surface-2 hover:text-content"
-                >
-                  <Icon name="edit" size={16} />
-                </button>
-                <button
-                  onClick={() => handleDelete(e)}
-                  title="Delete"
-                  className="rounded-lg p-1.5 text-content-muted hover:bg-surface-2 hover:text-danger"
-                >
-                  <Icon name="trash" size={16} />
-                </button>
-              </div>
+              <RowActions
+                actions={[
+                  {
+                    icon: 'edit',
+                    label: 'Edit',
+                    onClick: () => {
+                      setEditing(e);
+                      setModalOpen(true);
+                    },
+                  },
+                  { icon: 'trash', label: 'Delete', danger: true, onClick: () => handleDelete(e) },
+                ]}
+              />
             </div>
           ))}
         </div>

@@ -46,7 +46,7 @@ export function RangePicker({
     <div className="relative">
       <button
         type="button"
-        className="btn-ghost h-9 border border-border text-sm"
+        className="btn border border-border bg-surface text-content hover:bg-surface-2"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
       >

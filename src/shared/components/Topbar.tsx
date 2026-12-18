@@ -1,15 +1,19 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 
 import { ThemeToggle } from '@/shared/theme/ThemeToggle';
 
+import { cn } from '../lib/cn';
+import { FloatingHeader, HEADER_SPRING } from './FloatingHeader';
 import { Icon } from './Icon';
 
 /**
- * App top bar: a global search box that jumps to the Expenses list with the
- * query pre-applied, plus the theme control.
+ * Desktop top bar: a global search box that jumps to the Expenses list with
+ * the query pre-applied, plus the theme control. Flat at the top of the page;
+ * a floating pill in the middle once it scrolls.
  */
-export function Topbar() {
+export function Topbar({ scrolled }: { scrolled: boolean }) {
   const navigate = useNavigate();
   const [q, setQ] = useState('');
 
@@ -20,23 +24,35 @@ export function Topbar() {
   };
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-surface/60 px-5 backdrop-blur">
-      <form onSubmit={submit} className="relative max-w-md flex-1">
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-content-muted">
-          <Icon name="search" size={16} />
+    <FloatingHeader
+      scrolled={scrolled}
+      className="hidden lg:block"
+      gutter={{ x: 'px-8', top: 'pt-5' }}
+    >
+      <motion.form
+        layout
+        transition={HEADER_SPRING}
+        onSubmit={submit}
+        className={cn('relative', scrolled ? 'w-72' : 'w-full max-w-[400px]')}
+      >
+        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-content-muted">
+          <Icon name="search" size={18} />
         </span>
         <input
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search expenses…"
-          className="input pl-9"
+          className={cn(
+            'input h-[42px] pl-11 transition-colors',
+            scrolled && 'border-transparent bg-surface-2/70',
+          )}
           aria-label="Search expenses"
         />
-      </form>
-      <div className="ml-auto">
+      </motion.form>
+      <motion.div layout transition={HEADER_SPRING}>
         <ThemeToggle />
-      </div>
-    </header>
+      </motion.div>
+    </FloatingHeader>
   );
 }

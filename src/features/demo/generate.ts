@@ -32,7 +32,7 @@ const CATEGORY_SEED: [string, CategoryRow['kind'], string, string][] = [
   ['Shopping', 'expense', '#FF9F0A', 'bag'],
   ['Transport', 'expense', '#0A84FF', 'car'],
   ['Travel', 'expense', '#64D2FF', 'plane'],
-  ['Housing', 'expense', '#8E8E93', 'home'],
+  ['Housing', 'expense', '#8A7B66', 'home'],
   ['Utilities', 'expense', '#5E5CE6', 'bolt'],
   ['Health', 'expense', '#30D158', 'activity'],
   ['Personal Care', 'expense', '#FF66B2', 'sparkles'],
@@ -101,7 +101,8 @@ export function generateDemoData(today: Date): DemoData {
   const catId = (name: string, kind: CategoryRow['kind']) =>
     categories.find((c) => c.name === name && c.kind === kind)!.id;
 
-  const sample = generateSampleYear(today);
+  // Two years, so the dashboard has a previous year to compare against.
+  const sample = generateSampleYear(today, 24);
   // Salary lands on the 25th, so early in a month there'd be no income yet: add one invoice
   // paid on the 1st so the current month is never empty.
   const thisMonthPrefix = iso(today).slice(0, 7);

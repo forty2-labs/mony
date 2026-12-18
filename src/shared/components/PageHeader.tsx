@@ -6,16 +6,16 @@ export function PageHeader({
   actions,
 }: {
   title: string;
-  subtitle?: string;
+  subtitle?: ReactNode;
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex items-end justify-between gap-4">
+    <div className="mb-4 flex flex-col items-start gap-4 pt-2 sm:flex-row sm:items-end sm:justify-between lg:mb-4 lg:pt-4">
       <div>
-        <h1 className="text-3xl font-medium tracking-tight">{title}</h1>
+        <h1 className="text-[1.875rem] font-medium leading-[38px] tracking-[-0.025em]">{title}</h1>
         {subtitle ? <p className="mt-1 text-sm text-content-muted">{subtitle}</p> : null}
       </div>
-      {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
   );
 }

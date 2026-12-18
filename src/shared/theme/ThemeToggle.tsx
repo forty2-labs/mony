@@ -16,7 +16,7 @@ export function ThemeToggle() {
     <div
       role="radiogroup"
       aria-label="Theme"
-      className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface-2 p-1"
+      className="inline-flex items-center gap-0.5 rounded-full bg-surface-2 p-1"
     >
       {OPTIONS.map((opt) => {
         const active = preference === opt.value;
@@ -28,13 +28,13 @@ export function ThemeToggle() {
             title={opt.label}
             onClick={() => setPreference(opt.value)}
             className={cn(
-              'flex h-8 w-9 items-center justify-center rounded-lg transition',
+              'flex h-[34px] w-[38px] items-center justify-center rounded-full transition',
               active
                 ? 'bg-surface text-content shadow-soft'
                 : 'text-content-muted hover:text-content',
             )}
           >
-            <Icon name={opt.icon} size={16} />
+            <Icon name={opt.icon} size={18} />
           </button>
         );
       })}

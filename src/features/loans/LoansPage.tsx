@@ -4,6 +4,7 @@ import { useConfirm } from '@/shared/components/ConfirmDialog';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { Icon } from '@/shared/components/Icon';
 import { PageHeader } from '@/shared/components/PageHeader';
+import { RowActions } from '@/shared/components/RowActions';
 import { Skeleton } from '@/shared/components/Skeleton';
 import { StatCard } from '@/shared/components/StatCard';
 import { useToast } from '@/shared/components/Toast';
@@ -113,7 +114,7 @@ export function LoansPage() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <StatCard
           label="Outstanding"
           value={formatMoney(totals.outstanding)}
@@ -221,7 +222,7 @@ function LoanCard({
     <div className="card group p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h3 className="truncate font-semibold">{loan.person_name}</h3>
             <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', meta.className)}>
               {meta.label}
@@ -244,10 +245,12 @@ function LoanCard({
             {loan.notes && <> · {loan.notes}</>}
           </p>
         </div>
-        <div className="flex items-center gap-0.5 opacity-0 transition group-hover:opacity-100">
-          <IconBtn name="edit" title="Edit" onClick={onEdit} />
-          <IconBtn name="trash" title="Delete" danger onClick={onDelete} />
-        </div>
+        <RowActions
+          actions={[
+            { icon: 'edit', label: 'Edit', onClick: onEdit },
+            { icon: 'trash', label: 'Delete', danger: true, onClick: onDelete },
+          ]}
+        />
       </div>
 
       <div className="mt-3 flex items-center gap-3">
@@ -268,37 +271,12 @@ function LoanCard({
           <span className="ml-1 text-xs text-content-muted">outstanding</span>
         </div>
         {isOpen && (
-          <button className="btn-ghost" onClick={onRepay}>
+          <button className="btn-ghost shrink-0 whitespace-nowrap px-3" onClick={onRepay}>
             <Icon name="send" size={15} />
             Record repayment
           </button>
         )}
       </div>
     </div>
-  );
-}
-
-function IconBtn({
-  name,
-  title,
-  onClick,
-  danger,
-}: {
-  name: 'edit' | 'trash';
-  title: string;
-  onClick: () => void;
-  danger?: boolean;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      title={title}
-      className={cn(
-        'rounded-lg p-1.5 text-content-muted hover:bg-surface-2',
-        danger ? 'hover:text-danger' : 'hover:text-content',
-      )}
-    >
-      <Icon name={name} size={16} />
-    </button>
   );
 }
